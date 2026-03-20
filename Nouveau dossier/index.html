@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOUS CHAPEAU</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@200;300;400&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --w:#f2f0ec;
+  --b:#0a0a0a;
+  --b2:#111;
+  --ice:#5ab4d6;
+  --ice2:#9dd4ea;
+  --stone:#c8c4bc;
+  --stone2:#e8e4de;
+  --dim:#888;
+  --border:rgba(255,255,255,0.08);
+}
+html{scroll-behavior:smooth}
+body{background:var(--b);color:var(--w);font-family:'DM Sans',sans-serif;overflow-x:hidden;cursor:none}
+
+/* ── CURSOR ── */
+#cur{width:8px;height:8px;background:var(--w);border-radius:50%;position:fixed;z-index:9999;pointer-events:none;transform:translate(-50%,-50%);mix-blend-mode:difference}
+#cur2{width:28px;height:28px;border:1px solid rgba(255,255,255,.4);border-radius:50%;position:fixed;z-index:9998;pointer-events:none;opacity:.6;transform:translate(-50%,-50%);transition:width .2s,height .2s}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 52px;mix-blend-mode:difference}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:8px;color:var(--w)}
+.nmenu{display:flex;gap:32px;list-style:none}
+.nmenu a{font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:3px;color:rgba(255,255,255,.5);text-decoration:none;text-transform:uppercase;transition:color .3s}
+.nmenu a:hover{color:var(--w)}
+.nbtn{background:transparent;border:1px solid rgba(255,255,255,.3);color:var(--w);padding:8px 22px;font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:3px;text-transform:uppercase;cursor:none;transition:all .3s}
+.nbtn:hover{background:var(--w);color:var(--b)}
+
+/* ═══════════════════════════════
+   HERO — IMMERSIVE 3D SCENE
+═══════════════════════════════ */
+.hero{
+  position:relative;
+  height:100vh;
+  overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+
+/* Dark floor & ceiling */
+.scene{
+  position:absolute;inset:0;
+  perspective:900px;
+  perspective-origin:50% 42%;
+}
+
+/* Floor — CSS 3D perspective plane */
+.floor{
+  position:absolute;
+  bottom:0;left:-50%;right:-50%;
+  height:65%;
+  background:linear-gradient(to bottom,
+    #1a1a1a 0%,
+    #141414 40%,
+    #0f0f0f 100%
+  );
+  transform:rotateX(72deg);
+  transform-origin:bottom center;
+}
+/* Floor tiles */
+.floor::before{
+  content:'';position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
+  background-size:80px 80px;
+}
+/* Floor reflection */
+.floor::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(90,180,214,.06) 0%,transparent 50%);
+}
+
+/* Ceiling */
+.ceiling{
+  position:absolute;
+  top:0;left:-50%;right:-50%;
+  height:40%;
+  background:linear-gradient(to top,#161616,#0c0c0c);
+  transform:rotateX(-72deg);
+  transform-origin:top center;
+}
+.ceiling::before{
+  content:'';position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);
+  background-size:80px 80px;
+}
+
+/* Back wall */
+.backwall{
+  position:absolute;
+  left:0;right:0;
+  top:28%;bottom:32%;
+  background:linear-gradient(180deg,#1c1c1c 0%,#161616 100%);
+}
+/* Wall vertical slats (like wennyvisual) */
+.wall-slats{
+  position:absolute;inset:0;
+  display:flex;gap:3px;overflow:hidden;
+}
+.slat{
+  flex:1;
+  background:linear-gradient(180deg,#222 0%,#1a1a1a 50%,#1e1e1e 100%);
+  box-shadow:inset -1px 0 0 rgba(255,255,255,.04);
+}
+
+/* Wall top stripe (logo area) */
+.wall-top{
+  position:absolute;
+  left:0;right:0;top:22%;
+  height:6%;
+  background:#131313;
+  border-top:1px solid rgba(255,255,255,.06);
+  border-bottom:1px solid rgba(255,255,255,.04);
+  display:flex;align-items:center;justify-content:center;
+}
+
+/* Left wall */
+.lwall{
+  position:absolute;
+  left:0;top:0;bottom:0;width:25%;
+  background:linear-gradient(to right,#0e0e0e,#161616);
+  transform:rotateY(45deg);
+  transform-origin:left center;
+}
+
+/* Right wall */
+.rwall{
+  position:absolute;
+  right:0;top:0;bottom:0;width:25%;
+  background:linear-gradient(to left,#0e0e0e,#161616);
+  transform:rotateY(-45deg);
+  transform-origin:right center;
+}
+
+/* Ceiling lights strip */
+.lights{
+  position:absolute;
+  top:27%;left:20%;right:20%;
+  height:1px;
+  background:linear-gradient(90deg,transparent,rgba(90,180,214,.6),rgba(200,196,188,.8),rgba(90,180,214,.6),transparent);
+  box-shadow:0 0 30px 8px rgba(90,180,214,.15),0 0 80px 20px rgba(200,196,188,.08);
+}
+.lights2{
+  position:absolute;
+  top:26.5%;left:35%;right:35%;
+  height:2px;
+  background:linear-gradient(90deg,transparent,rgba(200,196,188,.9),transparent);
+  box-shadow:0 0 20px 6px rgba(200,196,188,.2);
+}
+
+/* Ambient glow on floor from lights */
+.floor-glow{
+  position:absolute;
+  bottom:28%;left:25%;right:25%;
+  height:15%;
+  background:radial-gradient(ellipse,rgba(90,180,214,.06) 0%,transparent 70%);
+  pointer-events:none;
+}
+
+/* Center entrance door frame */
+.doorframe{
+  position:absolute;
+  left:50%;transform:translateX(-50%);
+  bottom:32%;
+  width:220px;height:100px;
+  border:1px solid rgba(255,255,255,.08);
+  border-bottom:none;
+}
+.doorframe::before{
+  content:'';position:absolute;
+  top:-1px;left:50%;transform:translateX(-50%);
+  width:80px;height:1px;
+  background:linear-gradient(90deg,transparent,var(--ice2),transparent);
+}
+
+/* ── HERO CENTER CONTENT ── */
+.hero-center{
+  position:relative;z-index:20;
+  text-align:center;
+  display:flex;flex-direction:column;align-items:center;
+  animation:heroIn 1.4s cubic-bezier(.16,1,.3,1) both;
+}
+@keyframes heroIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+
+/* THE HAT — center of the scene */
+.hero-hat{
+  width:300px;height:240px;
+  margin-bottom:-20px;
+  filter:drop-shadow(0 40px 80px rgba(0,0,0,.8)) drop-shadow(0 0 40px rgba(90,180,214,.2));
+  animation:hatHover 6s ease-in-out infinite;
+  animation-delay:.5s;
+}
+@keyframes hatHover{
+  0%,100%{transform:translateY(0) rotateY(-8deg)}
+  33%{transform:translateY(-18px) rotateY(8deg)}
+  66%{transform:translateY(-10px) rotateY(-3deg)}
+}
+
+.hero-tag{
+  font-family:'Space Mono',monospace;
+  font-size:.55rem;letter-spacing:5px;color:var(--ice2);
+  text-transform:uppercase;margin-bottom:16px;
+  opacity:0;animation:fadeUp .8s 1s both;
+}
+.hero-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(5rem,11vw,11rem);
+  line-height:.85;
+  color:var(--w);
+  letter-spacing:-1px;
+  opacity:0;animation:fadeUp .8s 1.1s both;
+}
+.hero-title .hl{
+  display:block;
+  background:linear-gradient(135deg,var(--ice2),var(--w),var(--ice));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-size:200%;
+  animation:shimmer 4s ease infinite;
+}
+@keyframes shimmer{0%,100%{background-position:0%}50%{background-position:100%}}
+.hero-sub{
+  font-size:.85rem;color:rgba(255,255,255,.4);
+  letter-spacing:3px;font-weight:300;
+  margin-top:12px;text-transform:uppercase;
+  opacity:0;animation:fadeUp .8s 1.2s both;
+}
+.hero-enter{
+  margin-top:36px;
+  background:transparent;
+  border:1px solid rgba(255,255,255,.2);
+  color:var(--w);
+  padding:14px 48px;
+  font-family:'Space Mono',monospace;
+  font-size:.65rem;letter-spacing:5px;text-transform:uppercase;
+  cursor:none;
+  transition:all .4s;
+  position:relative;overflow:hidden;
+  opacity:0;animation:fadeUp .8s 1.35s both;
+}
+.hero-enter::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(90,180,214,.15),transparent);
+  opacity:0;transition:opacity .4s;
+}
+.hero-enter:hover{border-color:var(--ice2);color:var(--ice2)}
+.hero-enter:hover::before{opacity:1}
+
+/* Stats row in hero */
+.hero-stats{
+  position:absolute;bottom:0;left:0;right:0;z-index:30;
+  display:grid;grid-template-columns:repeat(4,1fr);
+  border-top:1px solid rgba(255,255,255,.06);
+  background:rgba(10,10,10,.8);
+  backdrop-filter:blur(20px);
+}
+.hs{padding:16px 28px;border-right:1px solid rgba(255,255,255,.05)}
+.hs:last-child{border:none}
+.hs-n{font-family:'Bebas Neue',sans-serif;font-size:1.9rem;color:var(--ice2);letter-spacing:1px}
+.hs-l{font-family:'Space Mono',monospace;font-size:.55rem;color:rgba(255,255,255,.25);letter-spacing:.1em;text-transform:uppercase;margin-top:2px}
+
+/* Scroll indicator */
+.scroll-ind{
+  position:absolute;bottom:80px;left:50%;transform:translateX(-50%);
+  z-index:30;display:flex;flex-direction:column;align-items:center;gap:8px;
+  opacity:0;animation:fadeUp 1s 2s both;pointer-events:none;
+}
+.scroll-ind span{font-family:'Space Mono',monospace;font-size:.5rem;letter-spacing:4px;color:rgba(255,255,255,.25);text-transform:uppercase}
+.scroll-line{width:1px;height:36px;background:linear-gradient(to bottom,rgba(90,180,214,.6),transparent);animation:scrollPulse 2s ease-in-out infinite}
+@keyframes scrollPulse{0%,100%{opacity:0;transform:scaleY(0);transform-origin:top}60%{opacity:1;transform:scaleY(1)}}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── MARQUEE ── */
+.mq{overflow:hidden;background:var(--b2);border-top:1px solid rgba(255,255,255,.04);padding:11px 0}
+.mq-t{display:flex;gap:52px;width:max-content;animation:mq 24s linear infinite}
+.mq-i{font-family:'Bebas Neue',sans-serif;font-size:.85rem;letter-spacing:5px;color:rgba(255,255,255,.12);white-space:nowrap;display:flex;align-items:center;gap:26px}
+.mq-d{width:3px;height:3px;background:var(--ice);border-radius:50%;opacity:.4}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ═══════════════════════
+   PRODUCT SECTIONS
+═══════════════════════ */
+.sec{
+  position:relative;
+  border-bottom:1px solid rgba(255,255,255,.06);
+  overflow:hidden;
+}
+
+/* Each section has its own mini 3D hat */
+.sec-inner{
+  max-width:1400px;margin:0 auto;
+  display:grid;grid-template-columns:1fr 1fr;
+  min-height:560px;
+}
+.sec.flip .sec-inner{direction:rtl}
+.sec.flip .sec-inner>*{direction:ltr}
+
+/* Visual side — the 3D hat stage */
+.sec-stage{
+  position:relative;
+  display:flex;align-items:center;justify-content:center;
+  padding:60px;
+  overflow:hidden;
+  background:var(--b2);
+}
+.sec.flip .sec-stage{border-right:1px solid rgba(255,255,255,.06)}
+.sec:not(.flip) .sec-stage{border-right:1px solid rgba(255,255,255,.06)}
+
+/* Mini scene floor inside each section */
+.stage-floor{
+  position:absolute;
+  bottom:0;left:-20%;right:-20%;
+  height:35%;
+  background:linear-gradient(to top,rgba(255,255,255,.02),transparent);
+  transform:rotateX(70deg);
+  transform-origin:bottom center;
+}
+.stage-lights{
+  position:absolute;
+  top:10%;left:20%;right:20%;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(90,180,214,.4),transparent);
+  box-shadow:0 0 20px 4px rgba(90,180,214,.08);
+}
+
+/* Hat inside section */
+.sec-hat{
+  position:relative;z-index:5;
+  transition:transform .6s cubic-bezier(.23,1,.32,1),filter .6s;
+  cursor:none;
+}
+.sec-hat svg{
+  width:260px;height:210px;
+  filter:drop-shadow(0 20px 50px rgba(0,0,0,.7)) drop-shadow(0 0 20px rgba(90,180,214,.15));
+  transition:filter .5s;
+}
+.sec-stage:hover .sec-hat svg{
+  filter:drop-shadow(0 30px 70px rgba(0,0,0,.8)) drop-shadow(0 0 40px rgba(90,180,214,.35));
+}
+.sec-stage:hover .sec-hat{transform:translateY(-12px) rotateY(10deg) scale(1.04)}
+
+/* Section number watermark */
+.sec-num{
+  position:absolute;right:-10px;bottom:-20px;
+  font-family:'Bebas Neue',sans-serif;font-size:9rem;
+  color:rgba(255,255,255,.03);line-height:1;pointer-events:none;
+  z-index:1;
+}
+
+/* Content side */
+.sec-content{
+  padding:64px 56px;
+  display:flex;flex-direction:column;justify-content:center;
+  background:var(--b);
+}
+.sec-ey{
+  font-family:'Space Mono',monospace;font-size:.55rem;
+  letter-spacing:4px;color:var(--ice2);text-transform:uppercase;
+  margin-bottom:10px;opacity:.8;
+}
+.sec-h{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(2.8rem,4.5vw,5.5rem);
+  line-height:.88;color:var(--w);margin-bottom:12px;
+}
+.sec-h em{color:var(--ice2);font-style:normal}
+.sec-p{
+  font-size:.88rem;line-height:1.8;color:rgba(255,255,255,.38);
+  font-weight:300;max-width:400px;margin-bottom:36px;
+}
+
+/* Products */
+.plist{display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.07)}
+.pi{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:15px 20px;
+  border-bottom:1px solid rgba(255,255,255,.05);
+  transition:background .2s;cursor:none;
+}
+.pi:last-child{border:none}
+.pi:hover{background:rgba(90,180,214,.05)}
+.pi-name{font-size:.86rem;font-weight:400;color:var(--w)}
+.pi-sub{font-size:.7rem;color:rgba(255,255,255,.25);margin-top:2px;font-weight:300}
+.pi-r{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.pi-price{font-family:'Bebas Neue',sans-serif;font-size:1.35rem;color:var(--ice2);white-space:nowrap}
+.pi-btn{
+  background:transparent;border:1px solid rgba(255,255,255,.1);
+  color:rgba(255,255,255,.35);padding:6px 16px;
+  font-family:'Space Mono',monospace;font-size:.58rem;
+  letter-spacing:.08em;text-transform:uppercase;cursor:none;
+  white-space:nowrap;transition:all .25s;
+}
+.pi-btn:hover{background:var(--ice2);color:var(--b);border-color:var(--ice2)}
+
+/* ── WHY ── */
+.why{background:var(--b2);padding:80px 52px;border-bottom:1px solid rgba(255,255,255,.06)}
+.why-inner{max-width:1400px;margin:0 auto}
+.why-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);margin-top:48px}
+.wi{padding:32px 28px;border-right:1px solid rgba(255,255,255,.06);transition:background .3s}
+.wi:last-child{border:none}
+.wi:hover{background:rgba(90,180,214,.04)}
+.wi-n{font-family:'Bebas Neue',sans-serif;font-size:3rem;color:var(--ice2);opacity:.15;line-height:1;margin-bottom:6px}
+.wi-t{font-size:.85rem;font-weight:400;color:var(--w);margin-bottom:8px}
+.wi-d{font-size:.78rem;color:rgba(255,255,255,.3);line-height:1.7;font-weight:300}
+
+/* ── TESTI ── */
+.testi{padding:80px 52px;background:var(--b);border-bottom:1px solid rgba(255,255,255,.06)}
+.testi-inner{max-width:1400px;margin:0 auto}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.06);margin-top:48px}
+.tc{background:var(--b2);padding:32px;transition:background .3s}
+.tc:hover{background:rgba(90,180,214,.04)}
+.tc-stars{color:var(--ice2);font-size:.7rem;letter-spacing:3px;margin-bottom:14px}
+.tc-t{font-size:.86rem;line-height:1.8;color:rgba(255,255,255,.38);font-weight:300;font-style:italic;margin-bottom:20px}
+.tc-a{display:flex;align-items:center;gap:10px}
+.tc-av{width:32px;height:32px;border:1px solid rgba(255,255,255,.1);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:.9rem;color:var(--ice2)}
+.tc-name{font-size:.82rem;font-weight:400;color:var(--w)}
+.tc-role{font-family:'Space Mono',monospace;font-size:.58rem;color:rgba(255,255,255,.2);letter-spacing:1px}
+
+/* ── CTA ── */
+.cta{background:var(--b2);padding:110px 52px;text-align:center;position:relative;overflow:hidden;border-bottom:1px solid rgba(255,255,255,.06)}
+.cta::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;height:300px;border-radius:50%;background:radial-gradient(ellipse,rgba(90,180,214,.08) 0%,transparent 65%);pointer-events:none}
+.cta-hat{width:180px;height:148px;display:block;margin:0 auto 32px;animation:hatHover 4s ease-in-out infinite;filter:drop-shadow(0 20px 50px rgba(0,0,0,.7)) drop-shadow(0 0 30px rgba(90,180,214,.3))}
+.cta-h{font-family:'Bebas Neue',sans-serif;font-size:clamp(3.5rem,8vw,8.5rem);line-height:.88;color:var(--w);margin-bottom:16px}
+.cta-h em{color:var(--ice2);font-style:normal}
+.cta-sub{font-size:.85rem;color:rgba(255,255,255,.35);margin-bottom:36px;font-weight:300;letter-spacing:1px}
+
+/* ── FOOTER ── */
+footer{background:var(--b);border-top:1px solid rgba(255,255,255,.05);padding:40px 52px}
+.fi{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;max-width:1400px;margin:0 auto}
+.fl{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:7px;color:rgba(255,255,255,.3)}
+.fl b{color:var(--ice2)}
+.fc{font-family:'Space Mono',monospace;font-size:.58rem;color:rgba(255,255,255,.15);letter-spacing:.05em}
+.fls{display:flex;gap:20px}
+.fls a{font-family:'Space Mono',monospace;font-size:.58rem;color:rgba(255,255,255,.18);text-decoration:none;letter-spacing:.05em;transition:color .2s}
+.fls a:hover{color:var(--ice2)}
+
+/* REVEAL */
+.rv{opacity:0;transform:translateY(20px);transition:opacity .75s ease,transform .75s ease}
+.rv.on{opacity:1;transform:translateY(0)}
+
+@media(max-width:860px){
+  nav{padding:0 20px}.nmenu{display:none}
+  .hero-stats{grid-template-columns:repeat(2,1fr)}
+  .sec-inner,.sec.flip .sec-inner{grid-template-columns:1fr;direction:ltr}
+  .sec-stage{height:280px}.sec-hat svg{width:180px;height:148px}
+  .sec-content{padding:36px 20px}
+  .why,.testi,.cta{padding:56px 20px}
+  .why-grid,.tgrid{grid-template-columns:1fr}
+  footer{padding:32px 20px}.fi{flex-direction:column;align-items:flex-start}
+}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
+</head>
+<body>
+
+<div id="cur"></div><div id="cur2"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">SOUS <b style="color:var(--ice2)">CHAPEAU</b></div>
+  <ul class="nmenu">
+    <li><a href="#ebooks">Ebooks</a></li>
+    <li><a href="#formations">Nos PDFs</a></li>
+    <li><a href="#fournisseurs">Fournisseurs</a></li>
+    
+  </ul>
+  <button class="nbtn">Accéder</button>
+</nav>
+
+<!-- ═══════════════════════════
+   HERO — IMMERSIVE 3D SCENE
+═══════════════════════════ -->
+<div class="hero">
+  <!-- 3D environment -->
+  <div class="scene">
+    <div class="ceiling"></div>
+    <div class="floor"></div>
+    <div class="backwall">
+      <div class="wall-slats" id="slats"></div>
+    </div>
+    <div class="wall-top">
+      <span style="font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:12px;color:rgba(255,255,255,.15)">SOUS CHAPEAU</span>
+    </div>
+    <div class="lights"></div>
+    <div class="lights2"></div>
+    <div class="floor-glow"></div>
+    <div class="doorframe"></div>
+  </div>
+
+  <!-- Center content -->
+  <div class="hero-center">
+    <p class="hero-tag">✦ La référence française ✦</p>
+    <!-- 3D HAT THREE.JS -->
+    <canvas id="hatCanvas3d" style="width:420px;height:340px;display:block;margin-bottom:-10px;"></canvas>
+
+    <h1 class="hero-title">SOUS<span class="hl">CHAPEAU</span></h1>
+    <p class="hero-sub">Ebooks · Formations · Fournisseurs</p>
+    <button class="hero-enter" onclick="document.getElementById('ebooks').scrollIntoView({behavior:'smooth'})">ENTRER →</button>
+  </div>
+
+  <!-- Stats bar -->
+  <div class="hero-stats">
+    <div class="hs"><div class="hs-n">12K+</div><div class="hs-l">Clients</div></div>
+    <div class="hs"><div class="hs-n">340+</div><div class="hs-l">Fournisseurs</div></div>
+    <div class="hs"><div class="hs-n">98%</div><div class="hs-l">Satisfaction</div></div>
+    <div class="hs"><div class="hs-n">50+</div><div class="hs-l">Formations</div></div>
+  </div>
+
+  <div class="scroll-ind"><span>Scroll</span><div class="scroll-line"></div></div>
+</div>
+
+<!-- MARQUEE -->
+<div class="mq">
+  <div class="mq-t">
+    <div class="mq-i">EBOOKS<div class="mq-d"></div></div>
+    <div class="mq-i">FORMATIONS<div class="mq-d"></div></div>
+    <div class="mq-i">FOURNISSEURS<div class="mq-d"></div></div>
+    <div class="mq-i">SOUS CHAPEAU<div class="mq-d"></div></div>
+    <div class="mq-i">BUSINESS<div class="mq-d"></div></div>
+    <div class="mq-i">EXCELLENCE<div class="mq-d"></div></div>
+    <div class="mq-i">EBOOKS<div class="mq-d"></div></div>
+    <div class="mq-i">FORMATIONS<div class="mq-d"></div></div>
+    <div class="mq-i">FOURNISSEURS<div class="mq-d"></div></div>
+    <div class="mq-i">SOUS CHAPEAU<div class="mq-d"></div></div>
+    <div class="mq-i">BUSINESS<div class="mq-d"></div></div>
+    <div class="mq-i">EXCELLENCE<div class="mq-d"></div></div>
+  </div>
+</div>
+
+<!-- ── SHARED HAT SVG INLINE TEMPLATE ── -->
+<template id="hatTpl">
+  <svg viewBox="0 0 340 360" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+    <linearGradient id="cg" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#282828"/><stop offset="50%" stop-color="#1c1c1c"/><stop offset="100%" stop-color="#0f0f0f"/></linearGradient>
+    <linearGradient id="bg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e1e1e"/><stop offset="100%" stop-color="#090909"/></linearGradient>
+    <linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f2ede5"/><stop offset="100%" stop-color="#e0dbd3"/></linearGradient>
+  </defs>
+  <ellipse cx="170" cy="345" rx="185" ry="14" fill="#000" opacity="0.28"/>
+  <path d="M97 255 Q82 258 72 265 Q65 272 66 282 Q68 290 79 292 Q95 293 110 288 Q117 284 120 276 Z" fill="#0c0c0c"/>
+  <path d="M120 276 Q155 260 210 258 Q245 257 265 262 Q279 267 280 278 Q281 288 270 294 Q250 302 210 305 Q165 308 127 304 Q119 300 118 290 Q117 282 120 276 Z" fill="url(#bg2)"/>
+  <path d="M121 276 Q185 260 279 268" fill="none" stroke="#2a2a2a" stroke-width="1.5"/>
+  <path d="M124 283 Q190 268 276 275" fill="none" stroke="#232323" stroke-width="0.7" stroke-dasharray="4,3"/>
+  <path d="M145 272 Q200 260 267 266" fill="none" stroke="#5ab4d6" stroke-width="0.9" opacity="0.22"/>
+  <path d="M120 275 Q118 240 122 205 Q126 175 138 155 Q150 138 165 132 L165 275 Z" fill="#101010"/>
+  <path d="M165 132 Q177 118 200 114 Q222 112 240 122 Q255 132 262 150 Q270 170 272 205 Q274 240 272 275 L165 275 Z" fill="url(#cg)"/>
+  <path d="M165 132 Q177 118 200 114 Q222 112 240 122 Q248 130 250 140 Q235 126 200 124 Q174 126 165 140 Z" fill="#1a1a1a"/>
+  <path d="M200 115 L272 275" stroke="#202020" stroke-width="1" fill="none" opacity="0.5"/>
+  <path d="M182 118 Q172 200 165 275" stroke="#1c1c1c" stroke-width="0.8" fill="none" opacity="0.4"/>
+  <path d="M225 116 Q240 195 268 270" stroke="#1c1c1c" stroke-width="0.8" fill="none" opacity="0.4"/>
+  <path d="M122 273 Q197 255 271 273" fill="none" stroke="#2e2e2e" stroke-width="5" opacity="0.9"/>
+  <path d="M122 273 Q197 255 271 273" fill="none" stroke="#3a3a3a" stroke-width="1.5" opacity="0.4"/>
+  <circle cx="175" cy="248" r="5.5" fill="#171717" stroke="#303030" stroke-width="1.3"/>
+  <circle cx="175" cy="248" r="2.5" fill="#0c0c0c"/>
+  <circle cx="258" cy="248" r="5.5" fill="#171717" stroke="#303030" stroke-width="1.3"/>
+  <circle cx="258" cy="248" r="2.5" fill="#0c0c0c"/>
+  <circle cx="204" cy="116" r="8" fill="#141414" stroke="#272727" stroke-width="1.5"/>
+  <circle cx="204" cy="116" r="4.5" fill="#1a1a1a"/>
+  <circle cx="204" cy="116" r="2" fill="#222"/>
+  <rect x="195" y="175" width="70" height="56" rx="3" fill="url(#pg)" stroke="#cac6be" stroke-width="0.8"/>
+  <rect x="202" y="184" width="52" height="4" rx="1" fill="#111" opacity="0.8"/>
+  <rect x="200" y="191" width="56" height="3.8" rx="1" fill="#111" opacity="0.7"/>
+  <rect x="202" y="198" width="52" height="3.8" rx="1" fill="#111" opacity="0.7"/>
+  <path d="M204 220 Q230 206 256 220" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="204" y1="220" x2="256" y2="220" stroke="#111" stroke-width="1.6"/>
+  <path d="M210 220 L216 212 L230 216 L238 208 L248 220" fill="none" stroke="#111" stroke-width="1.1" stroke-linejoin="round"/>
+  <circle cx="122" cy="284" r="6" fill="#141414" stroke="#2c2c2c" stroke-width="1.5"/>
+  <circle cx="122" cy="284" r="2.8" fill="#0a0a0a"/>
+  <circle cx="272" cy="282" r="6" fill="#141414" stroke="#2c2c2c" stroke-width="1.5"/>
+  <circle cx="272" cy="282" r="2.8" fill="#0a0a0a"/>
+  <path d="M122 290 Q120 308 125 322 Q160 338 200 342" stroke="#161616" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <path d="M272 288 Q274 306 269 320 Q234 336 200 342" stroke="#161616" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <path d="M122 290 Q120 308 125 322 Q160 338 200 342" stroke="#242424" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+  <path d="M272 288 Q274 306 269 320 Q234 336 200 342" stroke="#242424" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+  <rect x="188" y="338" width="24" height="14" rx="4" fill="#181818" stroke="#2c2c2c" stroke-width="1.2"/>
+  <rect x="193" y="342" width="14" height="6" rx="2" fill="#101010"/>
+  <circle cx="196" cy="345" r="2" fill="#0a0a0a"/>
+  <circle cx="206" cy="345" r="2" fill="#0a0a0a"/>
+  </svg>
+</template>
+
+<!-- SECTION 1 — EBOOKS -->
+<div class="sec rv" id="ebooks">
+  <div class="sec-inner">
+    <div class="sec-stage">
+      <div class="stage-lights"></div>
+      <div class="stage-floor"></div>
+      <div class="sec-hat" id="h1"></div>
+      <div class="sec-num">01</div>
+    </div>
+    <div class="sec-content">
+      <p class="sec-ey">🧢 Chapeau N°1</p>
+      <h2 class="sec-h">NOS<br><em>EBOOKS</em></h2>
+      <p class="sec-p">Des guides complets écrits par des experts. Tu télécharges, tu appliques. Accès à vie garanti.</p>
+      <div class="plist">
+        <div class="pi"><div><div class="pi-name">Spotify Gratuit</div><div class="pi-sub">Méthode complète · Accès à vie</div></div><div class="pi-r"><div class="pi-price">9€</div><button class="pi-btn">Acheter</button></div></div>
+        <div class="pi"><div><div class="pi-name">Vinted</div><div class="pi-sub">Revente & profits · Accès à vie</div></div><div class="pi-r"><div class="pi-price">12€</div><a href="https://drive.google.com/file/d/1XRCGsHsYZw6O1d7KlQWSXbCpUSPdcGjm/view?usp=drive_link" target="_blank"><button class="pi-btn">Acheter</button></a></div></div>
+        <div class="pi"><div><div class="pi-name">Petit Vapoteur</div><div class="pi-sub">Guide revendeur · Accès à vie</div></div><div class="pi-r"><div class="pi-price">14€</div><button class="pi-btn">Acheter</button></div></div>
+        <div class="pi"><div><div class="pi-name">Indian Method</div><div class="pi-sub">Méthode exclusive · Accès à vie</div></div><div class="pi-r"><div class="pi-price">19€</div><a href="https://drive.google.com/file/d/1-_TcvumD6aaOaMosb_njvH2ybVxb_fWj/view?usp=drive_link" target="_blank"><button class="pi-btn">Acheter</button></a></div></div>
+        <div class="pi"><div><div class="pi-name">E-Commerce</div><div class="pi-sub">Lancer son store · Accès à vie</div></div><div class="pi-r"><div class="pi-price">24€</div><button class="pi-btn">Acheter</button></div></div>
+        <div class="pi"><div><div class="pi-name">Trading Bitcoin</div><div class="pi-sub">Stratégies crypto · Accès à vie</div></div><div class="pi-r"><div class="pi-price">22€</div><button class="pi-btn">Acheter</button></div></div>
+        <div class="pi"><div><div class="pi-name">Montre Seiko MOD v4</div><div class="pi-sub">Modifier, assembler & revendre · Accès à vie</div></div><div class="pi-r"><div class="pi-price">11€</div><button class="pi-btn">Acheter</button></div></div>
+        <div class="pi"><div><div class="pi-name">Affiliations</div><div class="pi-sub">Revenus passifs · Accès à vie</div></div><div class="pi-r"><div class="pi-price">17€</div><button class="pi-btn">Acheter</button></div></div>
+        <div class="pi"><div><div class="pi-name">Tuto Bot Telegram</div><div class="pi-sub">Automatisation · Accès à vie</div></div><div class="pi-r"><div class="pi-price">16€</div><button class="pi-btn">Acheter</button></div></div>
+        <div class="pi"><div><div class="pi-name">Spotify Bot</div><div class="pi-sub">Automatisation streams · Accès à vie</div></div><div class="pi-r"><div class="pi-price">18€</div><button class="pi-btn">Acheter</button></div></div>
+        <div class="pi"><div><div class="pi-name">AliExpress Method</div><div class="pi-sub">Import & resell · Lifetime access</div></div><div class="pi-r"><div class="pi-price">21€</div><a href="https://drive.google.com/file/d/1r7zZ9fwR3PReRFdlSVarra6QbPbOuPH3/view?usp=drive_link" target="_blank"><button class="pi-btn">Acheter</button></a></div></div>
+        <div class="pi"><div><div class="pi-name">Espion</div><div class="pi-sub">Méthode secrète · Accès à vie</div></div><div class="pi-r"><div class="pi-price">9€</div><a href="https://drive.google.com/file/d/1egdDUYfG4EL6DgMUMMlyo2UPrhbE7L38/view?usp=drive_link" target="_blank"><button class="pi-btn">Acheter</button></a></div></div>
+        <div class="pi"><div><div class="pi-name">DXX</div><div class="pi-sub">Ebook · Accès à vie</div></div><div class="pi-r"><div class="pi-price">19€</div><a href="https://drive.google.com/file/d/105LDGNPOT9cZH3zyC4dVyMeiVTw6aSLA/view?usp=drive_link" target="_blank"><button class="pi-btn">Acheter</button></a></div></div>
+        <div class="pi"><div><div class="pi-name">Darty</div><div class="pi-sub">Ebook · Accès à vie</div></div><div class="pi-r"><div class="pi-price">19€</div><a href="https://drive.google.com/file/d/13qNPZoroNg7l5aMG9iKUzXWIOjYdZivb/view?usp=drive_link" target="_blank"><button class="pi-btn">Acheter</button></a></div></div>
+        <div class="pi"><div><div class="pi-name">ALI.METHOD</div><div class="pi-sub">Ebook · Accès à vie</div></div><div class="pi-r"><div class="pi-price">19€</div><a href="https://drive.google.com/file/d/1WBv-Mos2BjI6dAkwtYDZW2IRVljnGm-H/view?usp=drive_link" target="_blank"><button class="pi-btn">Acheter</button></a></div></div>
+        <div class="pi"><div><div class="pi-name">Pdeo</div><div class="pi-sub">Ebook · Accès à vie</div></div><div class="pi-r"><div class="pi-price">19€</div><a href="https://drive.google.com/file/d/1Eob12BEr4pmGpCA7g0UUN7KkYcBEwIDm/view?usp=drive_link" target="_blank"><button class="pi-btn">Acheter</button></a></div></div>
+        <div class="pi"><div><div class="pi-name">Tactiques Roulette Casino</div><div class="pi-sub">6 sets testés + tactique dynamique · Accès à vie</div></div><div class="pi-r"><div class="pi-price">14€</div><button class="pi-btn">Acheter</button></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 2 — FORMATIONS -->
+<div class="sec flip rv" id="formations">
+  <div class="sec-inner">
+    <div class="sec-stage">
+      <div class="stage-lights"></div>
+      <div class="stage-floor"></div>
+      <div class="sec-hat" id="h2"></div>
+      <div class="sec-num">02</div>
+    </div>
+    <div class="sec-content">
+      <p class="sec-ey">🧢 Chapeau N°2</p>
+      <h2 class="sec-h">NOS<br><em>PDFS</em></h2>
+      <p class="sec-p">Nos PDFs exclusifs disponibles pour le moment. Accès immédiat après paiement, contenu mis à jour régulièrement.</p>
+      <div class="plist">
+        <div class="pi"><div><div class="pi-name">Paie</div><div class="pi-sub">Liste fournisseurs · Accès immédiat</div></div><div class="pi-r"><div class="pi-price">19€</div><a href="https://drive.google.com/file/d/1nAVxacsDCoSzFxdrZy8NmhXBAKgU5Z8R/view?usp=drive_link" target="_blank"><button class="pi-btn">Accéder</button></a></div></div>
+        <div class="pi"><div><div class="pi-name">SFR</div><div class="pi-sub">PDF · Accès immédiat</div></div><div class="pi-r"><div class="pi-price">19€</div><a href="https://drive.google.com/file/d/1htZYxEZffRTmNDcsEBopUn_TD5KpJ5cD/view?usp=drive_link" target="_blank"><button class="pi-btn">Accéder</button></a></div></div>
+        <div class="pi"><div><div class="pi-name">FNAC</div><div class="pi-sub">PDF · Accès immédiat</div></div><div class="pi-r"><div class="pi-price">19€</div><a href="https://drive.google.com/file/d/1UGLt59ntwn14aA0hl2vSGHOfcRbbOYjp/view?usp=drive_link" target="_blank"><button class="pi-btn">Accéder</button></a></div></div>
+        <div class="pi"><div><div class="pi-name">Pixmania</div><div class="pi-sub">PDF · Accès immédiat</div></div><div class="pi-r"><div class="pi-price">19€</div><a href="https://drive.google.com/file/d/1O9doY3zeEenHzgEbTXbOt0stsVztgO0_/view?usp=drive_link" target="_blank"><button class="pi-btn">Accéder</button></a></div></div>
+        <div class="pi"><div><div class="pi-name">FDE</div><div class="pi-sub">PDF · Accès immédiat</div></div><div class="pi-r"><div class="pi-price">19€</div><a href="https://drive.google.com/file/d/1turWALacdTXXz0h0Atd_6zdczR_EHTw_/view?usp=drive_link" target="_blank"><button class="pi-btn">Accéder</button></a></div></div>
+        <div class="pi"><div><div class="pi-name">ORANGE</div><div class="pi-sub">PDF · Accès immédiat</div></div><div class="pi-r"><div class="pi-price">19€</div><a href="https://drive.google.com/file/d/1LnVhR9LyGNOuEuD0gz8tR6tra97SjMkN/view?usp=drive_link" target="_blank"><button class="pi-btn">Accéder</button></a></div></div>
+        <div class="pi"><div><div class="pi-name">FREE</div><div class="pi-sub">PDF · Accès immédiat</div></div><div class="pi-r"><div class="pi-price">19€</div><a href="https://drive.google.com/file/d/1mzCoup43QJIGCtUc4jVIw39XibgtW4eG/view?usp=drive_link" target="_blank"><button class="pi-btn">Accéder</button></a></div></div>
+        <div class="pi"><div><div class="pi-name">CONVOC</div><div class="pi-sub">PDF · Accès immédiat</div></div><div class="pi-r"><div class="pi-price">19€</div><a href="https://drive.google.com/file/d/1usT2iKA1AsxftKvt6DQNfO2ARo0zaFSn/view?usp=drive_link" target="_blank"><button class="pi-btn">Accéder</button></a></div></div>
+        <div class="pi"><div><div class="pi-name">Permis</div><div class="pi-sub">PDF · Accès immédiat</div></div><div class="pi-r"><div class="pi-price">19€</div><a href="https://drive.google.com/file/d/17FSVEMpwfy0Ac2yuVYon_rv8-eOnHYPH/view?usp=drive_link" target="_blank"><button class="pi-btn">Accéder</button></a></div></div>
+        <div class="pi"><div><div class="pi-name">SIERCA</div><div class="pi-sub">PDF · Accès immédiat</div></div><div class="pi-r"><div class="pi-price">19€</div><a href="https://drive.google.com/file/d/1xLAieGA0OuWeYniKkzltWlBJt-1ej0Vx/view?usp=drive_link" target="_blank"><button class="pi-btn">Accéder</button></a></div></div>
+        <div class="pi"><div><div class="pi-name">ARRET</div><div class="pi-sub">PDF · Accès immédiat</div></div><div class="pi-r"><div class="pi-price">19€</div><a href="https://drive.google.com/file/d/1g-dD6fS2amK1cgy_1seh04c_0S1irCoN/view?usp=drive_link" target="_blank"><button class="pi-btn">Accéder</button></a></div></div>
+        <div class="pi"><div><div class="pi-name">Contacts Vêtements & Sneakers</div><div class="pi-sub">Fournisseurs directs · Accès immédiat</div></div><div class="pi-r"><div class="pi-price">15€</div><button class="pi-btn">Accéder</button></div></div>
+        <div class="pi"><div><div class="pi-name">Contacts Électronique</div><div class="pi-sub">Tech & gadgets · Accès immédiat</div></div><div class="pi-r"><div class="pi-price">15€</div><button class="pi-btn">Accéder</button></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 3 — FOURNISSEURS -->
+<div class="sec rv" id="fournisseurs">
+  <div class="sec-inner">
+    <div class="sec-stage">
+      <div class="stage-lights"></div>
+      <div class="stage-floor"></div>
+      <div class="sec-hat" id="h3"></div>
+      <div class="sec-num">03</div>
+    </div>
+    <div class="sec-content">
+      <p class="sec-ey">🧢 Chapeau N°3</p>
+      <h2 class="sec-h">NOS<br><em>FOURNISSEURS</em></h2>
+      <p class="sec-p">Accès à nos Google Sheets privés — des centaines de produits avec prix, photos et liens directs. Mis à jour régulièrement.</p>
+      <div class="plist">
+        <div class="pi"><div><div class="pi-name">Sheet Vêtements & Sneakers</div><div class="pi-sub">Nike, Jordan, Under Armour... · Accès immédiat</div></div><div class="pi-r"><div class="pi-price">19€</div><button class="pi-btn">Accéder</button></div></div>
+        <div class="pi"><div><div class="pi-name">Sheet Électronique & Tech</div><div class="pi-sub">Gadgets, audio, gaming · Accès immédiat</div></div><div class="pi-r"><div class="pi-price">19€</div><button class="pi-btn">Accéder</button></div></div>
+        <div class="pi"><div><div class="pi-name">Sheet Accessoires</div><div class="pi-sub">Montres, bijoux, sacs · Accès immédiat</div></div><div class="pi-r"><div class="pi-price">19€</div><button class="pi-btn">Accéder</button></div></div>
+        <div class="pi"><div><div class="pi-name">Sheet AliExpress FR</div><div class="pi-sub">Meilleurs deals Chine · Accès immédiat</div></div><div class="pi-r"><div class="pi-price">19€</div><button class="pi-btn">Accéder</button></div></div>
+        <div class="pi"><div><div class="pi-name">Sheet Fournisseurs FR</div><div class="pi-sub">Livraison rapide France · Accès immédiat</div></div><div class="pi-r"><div class="pi-price">24€</div><button class="pi-btn">Accéder</button></div></div>
+        <div class="pi"><div><div class="pi-name">Pack ALL SHEETS</div><div class="pi-sub">Tous les catalogues · Accès immédiat</div></div><div class="pi-r"><div class="pi-price">59€</div><button class="pi-btn">Accéder</button></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- WHY -->
+<div class="why rv">
+  <div class="why-inner">
+    <p class="sec-ey" style="color:var(--ice2)">// Pourquoi nous</p>
+    <h2 style="font-family:'Bebas Neue',sans-serif;font-size:clamp(2.5rem,4.5vw,5rem);line-height:.9;color:var(--w)">NOTRE <em style="color:var(--ice2);font-style:normal">DIFFÉRENCE</em></h2>
+    <div class="why-grid">
+      <div class="wi"><div class="wi-n">01</div><div class="wi-t">Accès Instantané</div><div class="wi-d">Téléchargement immédiat après paiement. Tu commences à construire dans la minute.</div></div>
+      <div class="wi"><div class="wi-n">02</div><div class="wi-t">Fournisseurs Certifiés</div><div class="wi-d">Chaque fournisseur est audité par notre équipe. Fiabilité totale, zéro mauvaise surprise.</div></div>
+      <div class="wi"><div class="wi-n">03</div><div class="wi-t">Support 7j/7</div><div class="wi-d">Une équipe disponible à toute heure pour t'accompagner de la première vente au premier million.</div></div>
+      <div class="wi"><div class="wi-n">04</div><div class="wi-t">Mises à Jour Incluses</div><div class="wi-d">Contenus enrichis régulièrement. Ton investissement reste utile dans le temps.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- TESTI -->
+<div class="testi rv">
+  <div class="testi-inner">
+    <p class="sec-ey">// Ils témoignent</p>
+    <h2 style="font-family:'Bebas Neue',sans-serif;font-size:clamp(2.5rem,4.5vw,5rem);line-height:.9;color:var(--w)">ILS ONT <em style="color:var(--ice2);font-style:normal">RÉUSSI</em></h2>
+    <div class="tgrid">
+      <div class="tc"><div class="tc-stars">★★★★★</div><p class="tc-t">J'ai lancé mon store en 3 semaines. Aujourd'hui 15K€/mois. Les fournisseurs fournis sont incroyables.</p><div class="tc-a"><div class="tc-av">KM</div><div><div class="tc-name">Karim M.</div><div class="tc-role">E-commerçant · Paris</div></div></div></div>
+      <div class="tc"><div class="tc-stars">★★★★★</div><p class="tc-t">Les formations sont d'un niveau inégalé. Plus appris en 2 jours qu'en 6 mois de YouTube.</p><div class="tc-a"><div class="tc-av">SB</div><div><div class="tc-name">Sofia B.</div><div class="tc-role">Entrepreneuse · Lyon</div></div></div></div>
+      <div class="tc"><div class="tc-stars">★★★★★</div><p class="tc-t">L'accès fournisseurs vaut 10x son prix. Des marges à 80% sur des produits que je cherchais depuis des mois.</p><div class="tc-a"><div class="tc-av">JT</div><div><div class="tc-name">Jordan T.</div><div class="tc-role">Dropshipper · Bordeaux</div></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- CTA -->
+<div class="cta">
+  <svg class="cta-hat" viewBox="0 0 340 360">
+    <ellipse cx="170" cy="262" rx="90" ry="10" fill="rgba(0,0,0,0.5)"/>
+    <ellipse cx="170" cy="200" rx="148" ry="30" fill="#0d0d0d"/>
+    <ellipse cx="170" cy="196" rx="146" ry="28" fill="#131313"/>
+    <ellipse cx="170" cy="193" rx="110" ry="18" fill="none" stroke="rgba(90,180,214,0.5)" stroke-width="1.5"/>
+    <path d="M60 196 Q52 140 72 90 Q100 30 170 24 Q240 30 268 90 Q288 140 280 196 Z" fill="#0a0a0a"/>
+    <path d="M60 196 Q52 140 72 90 Q115 58 170 52 L170 196 Z" fill="#111"/>
+    <path d="M170 52 Q225 58 268 90 Q288 140 280 196 L170 196 Z" fill="#0c0c0c"/>
+    <ellipse cx="170" cy="46" rx="92" ry="26" fill="#0d0d0d"/>
+    <circle cx="170" cy="38" r="8" fill="#1a1a1a"/>
+    <rect x="138" y="148" width="64" height="42" rx="3" fill="#ede8e0" opacity="0.95"/>
+    <rect x="147" y="157" width="46" height="4" rx="1" fill="#111" opacity="0.7"/>
+    <rect x="147" y="164" width="46" height="3.5" rx="1" fill="#111" opacity="0.55"/>
+    <rect x="147" y="171" width="46" height="3.5" rx="1" fill="#111" opacity="0.55"/>
+    <path d="M150 182 Q170 170 190 182" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round"/>
+    <line x1="150" y1="182" x2="190" y2="182" stroke="#111" stroke-width="1.5"/>
+    <path d="M96 198 Q82 218 88 236 L170 248 L252 236 Q258 218 244 198" fill="none" stroke="#181818" stroke-width="3" stroke-linecap="round"/>
+    <rect x="163" y="244" width="14" height="9" rx="3" fill="#1e1e1e"/>
+    <path d="M50 200 Q80 228 170 234 Q260 228 290 200" fill="none" stroke="rgba(90,180,214,0.4)" stroke-width="2"/>
+  </svg>
+  <p class="sec-ey" style="display:flex;justify-content:center;margin-bottom:14px">// Le moment est venu</p>
+  <h2 class="cta-h">REJOINS<br>L'<em>EMPIRE</em></h2>
+  <p class="cta-sub">12 000+ entrepreneurs ont déjà franchi le cap.</p>
+  <button class="hero-enter" style="opacity:1;animation:none">COMMENCER MAINTENANT →</button>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="fi">
+    <div class="fl">SOUS <b>CHAPEAU</b></div>
+    <div class="fc">© 2025 SOUS CHAPEAU — Tous droits réservés</div>
+    <div class="fls"><a href="#">CGV</a><a href="#">Confidentialité</a><a href="#">Contact</a></div>
+  </div>
+</footer>
+
+<script>
+/* Cursor */
+const c1=document.getElementById('cur'),c2=document.getElementById('cur2');
+let mx=0,my=0,tx=0,ty=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;c1.style.left=mx+'px';c1.style.top=my+'px'});
+(function loop(){tx+=(mx-tx)*.12;ty+=(my-ty)*.12;c2.style.left=tx+'px';c2.style.top=ty+'px';requestAnimationFrame(loop)})();
+
+/* ── 3D HAT THREE.JS ── */
+(function(){
+  const canvas = document.getElementById('hatCanvas3d');
+  if(!canvas) return;
+  const W = 420, H = 340;
+  canvas.width = W; canvas.height = H;
+
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(40, W/H, 0.1, 100);
+  cam.position.set(0, 0.5, 3.5);
+
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+  renderer.setSize(W, H);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setClearColor(0x000000, 0);
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.2;
+
+  scene.add(new THREE.AmbientLight(0xffffff, 1.5));
+  const d1 = new THREE.DirectionalLight(0x5ab4d6, 3);
+  d1.position.set(3, 5, 5); scene.add(d1);
+  const d2 = new THREE.DirectionalLight(0xffffff, 2);
+  d2.position.set(-3, 2, 3); scene.add(d2);
+  const d3 = new THREE.DirectionalLight(0x9dd4ea, 1.5);
+  d3.position.set(0, -3, 2); scene.add(d3);
+
+  const url = './hat_small.glb';
+
+  let hat = null;
+
+  // Use GLTFLoader from THREE.examples namespace
+  const loader = new THREE.GLTFLoader ? new THREE.GLTFLoader() : new GLTFLoader();
+  const dracoLoader = new THREE.DRACOLoader ? new THREE.DRACOLoader() : new DRACOLoader();
+  dracoLoader.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/draco/');
+  loader.setDRACOLoader(dracoLoader);
+  loader.load(url,
+    (gltf) => {
+      hat = gltf.scene;
+      const box = new THREE.Box3().setFromObject(hat);
+      const center = box.getCenter(new THREE.Vector3());
+      const size = box.getSize(new THREE.Vector3());
+      const maxDim = Math.max(size.x, size.y, size.z);
+      const scale = 2.0 / maxDim;
+      hat.scale.setScalar(scale);
+      hat.position.sub(center.multiplyScalar(scale));
+      scene.add(hat);
+    },
+    (xhr) => { console.log('Loading:', (xhr.loaded/xhr.total*100).toFixed(0)+'%'); },
+    (err) => { console.error('GLB error:', err); }
+  );
+
+  document.addEventListener('mousemove', e => {
+    hat && (hat.rotation.y += (e.clientX/innerWidth - 0.5) * 0.02);
+  });
+
+  let t = 0;
+  (function animate(){
+    requestAnimationFrame(animate);
+    t += 0.008;
+    if(hat){
+      hat.rotation.y += 0.005;
+      hat.position.y = Math.sin(t * 0.7) * 0.08;
+    }
+    renderer.render(scene, cam);
+  })();
+})();
+
+/* Generate wall slats */
+const slats=document.getElementById('slats');
+for(let i=0;i<28;i++){const s=document.createElement('div');s.className='slat';slats.appendChild(s)}
+
+/* Inject hat SVG into each section */
+const tpl=document.getElementById('hatTpl');
+['h1','h2','h3','h4'].forEach((id,i)=>{
+  const wrap=document.getElementById(id);
+  if(wrap&&tpl){
+    const clone=tpl.content.cloneNode(true);
+    wrap.appendChild(clone);
+  }
+});
+
+/* Parallax on hero scene with mouse */
+document.addEventListener('mousemove',e=>{
+  const x=(e.clientX/innerWidth-.5)*20;
+  const y=(e.clientY/innerHeight-.5)*10;
+  const scene=document.querySelector('.scene');
+  if(scene)scene.style.transform=`rotateY(${x*.3}deg) rotateX(${-y*.2}deg)`;
+});
+
+/* Scroll reveal */
+const obs=new IntersectionObserver(es=>{
+  es.forEach((e,i)=>{if(e.isIntersecting)setTimeout(()=>e.target.classList.add('on'),i*80)})
+},{threshold:.07});
+document.querySelectorAll('.rv').forEach(r=>obs.observe(r));
+
+/* Hat tilt on hover */
+document.querySelectorAll('.sec-stage').forEach(stage=>{
+  stage.addEventListener('mousemove',e=>{
+    const r=stage.getBoundingClientRect();
+    const x=(e.clientX-r.left-r.width/2)/(r.width/2);
+    const y=(e.clientY-r.top-r.height/2)/(r.height/2);
+    const hat=stage.querySelector('.sec-hat');
+    if(hat)hat.style.transform=`perspective(500px) rotateY(${x*20}deg) rotateX(${-y*10}deg) translateY(-12px) scale(1.05)`;
+  });
+  stage.addEventListener('mouseleave',()=>{
+    const hat=stage.querySelector('.sec-hat');
+    if(hat)hat.style.transform='';
+  });
+});
+</script>
+</body>
+</html>
